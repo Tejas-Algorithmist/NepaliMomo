@@ -4,6 +4,8 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { MapPin, Instagram, ShoppingBag, Plus, Minus, X, ChevronRight } from 'lucide-react';
+import { Login } from '@/pages/Login';
+import type { AuthStep } from '@/lib/auth';
 
 type Category = 'Steamed Momos' | 'Fried & Pan Fried' | 'Signature Saucy Momos' | 'KFC & Crispy' | 'Platters';
 type MenuItem = { id: string; name: string; category: Category; price: number };
@@ -84,7 +86,7 @@ function OrderContents({ cart, updateQuantity, orderType, setOrderType, onPlace 
   );
 }
 
-function Home() {
+function Home({ onLogout }: { onLogout: () => void }) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [activeCategory, setActiveCategory] = useState<Category | 'All'>('All');
   const [orderType, setOrderType] = useState<OrderType>('Take away');
@@ -121,7 +123,10 @@ function Home() {
             <a href="#visit" data-testid="link-visit">Find us</a>
             <a href="https://www.instagram.com/realnepalimomos/?hl=en" target="_blank" rel="noreferrer" data-testid="link-instagram-nav"><Instagram size={17} /></a>
           </nav>
-          <button type="button" className="header-order" onClick={() => setDrawerOpen(true)} data-testid="button-open-order-header"><ShoppingBag size={16} /> Order <span className="count-pill" data-testid="text-cart-count">{selectedCount}</span></button>
+          <div className="header-actions">
+            <button type="button" className="header-signout" onClick={onLogout} data-testid="button-logout">Logout</button>
+            <button type="button" className="header-order" onClick={() => setDrawerOpen(true)} data-testid="button-open-order-header"><ShoppingBag size={16} /> Order <span className="count-pill" data-testid="text-cart-count">{selectedCount}</span></button>
+          </div>
         </header>
 
         <section className="hero" id="top">
@@ -196,12 +201,36 @@ function Home() {
   );
 }
 
-function Router() {
-  return <ErrorBoundary resetKey="/"><Home /></ErrorBoundary>;
+function Router({ onLogout }: { onLogout: () => void }) {
+  return <ErrorBoundary resetKey="/"><Home onLogout={onLogout} /></ErrorBoundary>;
 }
 
 function App() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><Router /><Toaster /></TooltipProvider></QueryClientProvider>;
+  const [authState, setAuthState] = useState<AuthStep>('AUTHENTICATION_REQUIRED');
+  const [userPhone, setUserPhone] = useState('');
+
+  const handleAuthenticated = (phoneNumber: string) => {
+    setUserPhone(phoneNumber);
+    setAuthState('AUTHENTICATED');
+  };
+
+  const handleLogout = () => {
+    setUserPhone('');
+    setAuthState('AUTHENTICATION_REQUIRED');
+  };
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        {authState === 'AUTHENTICATED' ? (
+          <Router onLogout={handleLogout} />
+        ) : (
+          <Login onAuthenticated={handleAuthenticated} />
+        )}
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
 }
 
 export default App;
