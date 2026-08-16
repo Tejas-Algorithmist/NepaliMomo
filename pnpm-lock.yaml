@@ -66,7 +66,7 @@ catalogs:
 
 importers:
 
-  .:
+  frontend:
     devDependencies:
       '@hookform/resolvers':
         specifier: ^3.10.0
