@@ -207,20 +207,33 @@ button { font: inherit; }
 .auth-resend-link:disabled { opacity:0.5; cursor:default; }
 
 @media (max-width: 860px) {
+  .auth-shell { padding: 20px 14px; }
   .auth-card { grid-template-columns: 1fr; }
   .auth-hero { border-right:none; border-bottom:1px solid hsl(var(--border)); }
   .auth-panel { padding-top:26px; }
+  .auth-hero-copy h1 { font-size: clamp(2.2rem, 7vw, 3.2rem); }
 }
 @media (max-width: 480px) {
   .header-actions { gap:8px; }
   .header-signout { padding:9px 10px; }
-  .auth-shell { padding: 18px 12px; }
+  .auth-shell { padding: 14px 10px; align-items: flex-start; }
   .auth-card { border-radius: 20px; }
-  .auth-hero, .auth-panel { padding: 22px 18px; }
+  .auth-hero, .auth-panel { padding: 20px 16px; }
+  .auth-brand { align-items:flex-start; }
   .auth-brand-name { font-size: 22px; }
-  .auth-hero-copy h1 { font-size: 2.4rem; }
+  .auth-brand-tag { letter-spacing: 0.06em; }
+  .auth-badge { padding:6px 10px; letter-spacing:0.06em; }
+  .auth-hero-copy h1 { font-size: 2.1rem; }
+  .auth-hero-copy p { font-size: 13px; }
+  .auth-hero-points { gap: 8px; }
+  .auth-panel-header h2 { font-size: 1.75rem; }
+  .auth-phone-input-wrap { min-height: 48px; }
+  .auth-phone-input { min-height: 48px !important; font-size: 15px !important; }
+  .auth-submit-button { min-height: 48px; }
   .auth-otp-row { gap:6px; }
-  .auth-otp-box { height:50px !important; font-size:1.3rem !important; }
+  .auth-otp-box { height:46px !important; font-size:1.1rem !important; }
+  .auth-helper-row { align-items: flex-start; }
+  .auth-helper-row span { line-height: 1.4; }
 }
 
 @media (max-width: 850px) {

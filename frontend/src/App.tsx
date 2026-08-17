@@ -86,7 +86,11 @@ function OrderContents({ cart, updateQuantity, orderType, setOrderType, onPlace 
   );
 }
 
-function Home({ onLogout }: { onLogout: () => void }) {
+function Home({ onLogout, onRequireAuth, isAuthenticated }: {
+  onLogout: () => void;
+  onRequireAuth: () => void;
+  isAuthenticated: boolean;
+}) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [activeCategory, setActiveCategory] = useState<Category | 'All'>('All');
   const [orderType, setOrderType] = useState<OrderType>('Take away');
@@ -107,6 +111,12 @@ function Home({ onLogout }: { onLogout: () => void }) {
   const visibleCategories = activeCategory === 'All' ? categories : [activeCategory];
   const placeOrder = () => {
     if (!selectedCount) return;
+
+    if (!isAuthenticated) {
+      onRequireAuth();
+      return;
+    }
+
     setMessage(`Order noted for ${orderType.toLowerCase()}. Please confirm at the counter.`);
   };
 
@@ -201,31 +211,43 @@ function Home({ onLogout }: { onLogout: () => void }) {
   );
 }
 
-function Router({ onLogout }: { onLogout: () => void }) {
-  return <ErrorBoundary resetKey="/"><Home onLogout={onLogout} /></ErrorBoundary>;
+function Router({ onLogout, onRequireAuth, isAuthenticated }: {
+  onLogout: () => void;
+  onRequireAuth: () => void;
+  isAuthenticated: boolean;
+}) {
+  return <ErrorBoundary resetKey="/"><Home onLogout={onLogout} onRequireAuth={onRequireAuth} isAuthenticated={isAuthenticated} /></ErrorBoundary>;
 }
 
 function App() {
   const [authState, setAuthState] = useState<AuthStep>('AUTHENTICATION_REQUIRED');
   const [userPhone, setUserPhone] = useState('');
+  const [showLogin, setShowLogin] = useState(false);
 
   const handleAuthenticated = (phoneNumber: string) => {
     setUserPhone(phoneNumber);
     setAuthState('AUTHENTICATED');
+    setShowLogin(false);
   };
 
   const handleLogout = () => {
     setUserPhone('');
     setAuthState('AUTHENTICATION_REQUIRED');
+    setShowLogin(false);
+  };
+
+  const handleRequireAuth = () => {
+    setAuthState('AUTHENTICATION_REQUIRED');
+    setShowLogin(true);
   };
 
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        {authState === 'AUTHENTICATED' ? (
-          <Router onLogout={handleLogout} />
-        ) : (
+        {showLogin ? (
           <Login onAuthenticated={handleAuthenticated} />
+        ) : (
+          <Router onLogout={handleLogout} onRequireAuth={handleRequireAuth} isAuthenticated={authState === 'AUTHENTICATED'} />
         )}
         <Toaster />
       </TooltipProvider>
